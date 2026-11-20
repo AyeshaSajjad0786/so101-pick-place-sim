@@ -40,7 +40,7 @@ def ik(target, q0):
         q = np.clip(q + 0.5 * dq, lo, hi)
     return q, np.linalg.norm(pos_err), np.linalg.norm(rot_err)
 
-def run(view=False):
+def run(view=False, on_step=None):
     reset(m, d)
     d.ctrl[:] = 0
     viewer = None
@@ -55,6 +55,8 @@ def run(view=False):
         n = int(seconds / m.opt.timestep)
         for i in range(n):
             d.ctrl[:] = ctrl_start + (ctrl_end - ctrl_start) * (i + 1) / n
+            if on_step is not None:
+                on_step(step[0])  # called before the step, so the data is (state, action)
             mujoco.mj_step(m, d)
             tracker.update(m, d)
             step[0] += 1

@@ -7,7 +7,7 @@ orig_reset = expert.reset
 rng = np.random.default_rng(0)
 expert.reset = lambda mm, dd: orig_reset(mm, dd, randomize=0.02, rng=rng)
 
-N = 20
+N = 50
 wins = 0
 for k in range(N):
     buf = io.StringIO()
