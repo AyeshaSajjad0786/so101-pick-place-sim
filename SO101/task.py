@@ -22,3 +22,23 @@ def is_success(m, d):
     x, y, z = d.body("cube").xpos
     inside = abs(x - BOX_CENTER[0]) < INNER_HALF and abs(y - BOX_CENTER[1]) < INNER_HALF
     return bool(inside and z < MAX_CUBE_Z)
+
+
+HOLD_TIME = 1.0  # seconds the cube must stay in the box
+
+
+class HoldTracker:
+    """Counts how long the cube has stayed in the box in a row."""
+
+    def __init__(self, m, hold_time=HOLD_TIME):
+        # Number of simulation steps needed (1.0 s / 0.002 s = 500)
+        self.needed = int(round(hold_time / m.opt.timestep))
+        self.count = 0
+
+    def update(self, m, d):
+        """Call once after every mj_step. Returns True when the hold is complete."""
+        if is_success(m, d):
+            self.count += 1
+        else:
+            self.count = 0  # the cube left the box, so start again
+        return self.count >= self.needed

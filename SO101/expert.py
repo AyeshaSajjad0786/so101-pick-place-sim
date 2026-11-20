@@ -2,7 +2,7 @@ import sys, time
 import mujoco
 import mujoco.viewer
 import numpy as np
-from task import reset, is_success, CUBE_START, BOX_CENTER
+from task import reset, is_success, CUBE_START, BOX_CENTER, HoldTracker
 
 # ---- values you can tune ----
 OPEN, CLOSED = 1.5, 0.10     # gripper targets (radians). 0.10 holds the cube, -0.1 crushed it
@@ -48,12 +48,15 @@ def run(view=False):
         viewer = mujoco.viewer.launch_passive(m, d)
     step = [0]
 
+    tracker = HoldTracker(m)  # counts steps the cube stays in the box
+
     def advance(ctrl_end, seconds):
         ctrl_start = d.ctrl.copy()
         n = int(seconds / m.opt.timestep)
         for i in range(n):
             d.ctrl[:] = ctrl_start + (ctrl_end - ctrl_start) * (i + 1) / n
             mujoco.mj_step(m, d)
+            tracker.update(m, d)
             step[0] += 1
             if viewer and step[0] % 10 == 0:
                 viewer.sync()
@@ -91,7 +94,8 @@ def run(view=False):
         if name == "lift":
             print(f"  cube z after lift: {d.body('cube').xpos[2]:.3f}")
     advance(d.ctrl.copy(), 1.0)   # settle
-    ok = is_success(m, d)
+    ok = tracker.count >= tracker.needed  # stayed in the box for 1 s in a row
+    print(f"steps in box in a row: {tracker.count} (need {tracker.needed})")
     print("cube position:", np.round(d.body("cube").xpos, 3))
     print("SUCCESS" if ok else "FAIL")
     if viewer:
