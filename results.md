@@ -29,3 +29,12 @@
 |---|---|---|---|
 | act_wide150_80k | +-2 cm | 20 | 20/20 (100%) |
 | act_wide150_80k | +-4 cm | 20 | 17/20 (85%) |
+
+## Wide-range model (150 demos, +-4 cm, 80k steps)
+
+| Model | Cube range | Seed | Trials | Result |
+|---|---|---|---|---|
+| act_wide150_80k | +-2 cm | 4000 | 20 | 20/20 (100%) |
+| act_wide150_80k | +-3 cm | 4000 | 20 | 18/20 (90%) |
+| act_wide150_80k | +-4 cm | 4000 | 20 | 17/20 (85%) |
+| act_wide150_80k | +-4 cm | 5000 | 20 | 18/20 (90%) |
