@@ -22,3 +22,10 @@
 | Model | Cube range | Trials | Result |
 |---|---|---|---|
 | Scripted expert | +-4 cm | 50 | 50/50 (100%) |
+
+## Wide-range model (150 demos, +-4 cm, 80k steps), seed 4000
+
+| Model | Cube range | Trials | Result |
+|---|---|---|---|
+| act_wide150_80k | +-2 cm | 20 | 20/20 (100%) |
+| act_wide150_80k | +-4 cm | 20 | 17/20 (85%) |
