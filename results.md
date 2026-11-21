@@ -45,3 +45,13 @@
 |---|---|---|---|---|
 | act_wide150_80k | +-4 cm | 6000 | 50 | 41/50 (82%) |
 | act_run3_80k | +-4 cm | 5000 | 20 | 12/20 (60%) |
+
+## Image robustness (act_wide150_80k, +-2 cm, seed 4000, 20 trials)
+
+| Image change | Result |
+|---|---|
+| none | 20/20 |
+| brightness x0.7 | 20/20 |
+| brightness x1.3 | 20/20 |
+| noise sigma 0.03 | 20/20 |
+| shift 5 px (torch.roll) | 0/20 |

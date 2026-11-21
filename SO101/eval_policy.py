@@ -50,6 +50,16 @@ def get_obs():
     renderer.scene.flags[mujoco.mjtRndFlag.mjRND_REFLECTION] = False
     img = renderer.render().copy()                       # (H, W, 3) uint8
     img = torch.from_numpy(img).permute(2, 0, 1).float() / 255.0   # (3, H, W) in 0..1
+    _mod = __import__("os").environ.get("IMGMOD", "")
+    if _mod:
+        kind, val = _mod.split(":")
+        val = float(val)
+        if kind == "bright":
+            img = (img * val).clamp(0, 1)
+        elif kind == "noise":
+            img = (img + torch.randn_like(img) * val).clamp(0, 1)
+        elif kind == "shift":
+            img = torch.roll(img, shifts=(int(val), int(val)), dims=(1, 2))
     state = torch.from_numpy(d.qpos[QADR].astype(np.float32))      # (6,)
     return {"observation.images.top": img, "observation.state": state}
 
