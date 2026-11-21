@@ -10,7 +10,7 @@ SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 4000
 # Same random cube starts as eval_policy.py (same seed, one draw per reset)
 orig_reset = expert.reset
 rng = np.random.default_rng(SEED)
-expert.reset = lambda mm, dd: orig_reset(mm, dd, randomize=0.02, rng=rng)
+expert.reset = lambda mm, dd: orig_reset(mm, dd, randomize=float(__import__("os").environ.get("RAND", "0.02")), rng=rng)
 
 wins = 0
 for t in range(N):

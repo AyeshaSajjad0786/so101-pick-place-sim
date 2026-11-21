@@ -16,3 +16,9 @@
 | Model | Cube range | Trials | Result |
 |---|---|---|---|
 | act_run3_80k | +-4 cm | 20 | 7/20 (35%) |
+
+## Scripted expert at +-4 cm, seed 4000
+
+| Model | Cube range | Trials | Result |
+|---|---|---|---|
+| Scripted expert | +-4 cm | 50 | 50/50 (100%) |
