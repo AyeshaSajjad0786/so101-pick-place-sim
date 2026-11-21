@@ -1,0 +1,12 @@
+# Results (simulation, seed 4000 unless noted)
+
+| Model | Chunk | Steps | Trials | Result |
+|---|---|---|---|---|
+| Scripted expert | n/a | n/a | 20 | 20/20 |
+| bc_run1 | 1 | 2k | 5 | 0/5 (arm does not move) |
+| bc_run2 | 1 | 20k | 5 | 0/5 (arm does not move) |
+| bc_run3 | 10 | 20k | 20 | 4/20 |
+| act_run1 | 100 | 2k | 20 | 6/20 |
+| act_run2 | 100 | 20k | 20 | 11/20 |
+| act_run3_80k | 100 | 80k | 20 | 20/20 (seed 4000) |
+| act_run3_80k | 100 | 80k | 20 | 20/20 (seed 5000) |
