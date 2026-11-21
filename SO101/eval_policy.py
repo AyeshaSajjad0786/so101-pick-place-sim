@@ -15,6 +15,7 @@ from lerobot.policies.act.modeling_act import ACTPolicy
 NAME = sys.argv[1]                         # act_run1 or bc_run1
 N_TRIALS = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 1000   # must not be 123 or 0
+RAND = float(__import__("os").environ.get("RAND", "0.02"))
 MODEL = Path.home() / "projects/digital_twin/models" / NAME / "pretrained_model"
 
 # Same settings as record_demos.py
@@ -53,7 +54,7 @@ def get_obs():
     return {"observation.images.top": img, "observation.state": state}
 
 def run_trial(rng, first=False):
-    reset(m, d, randomize=0.02, rng=rng)
+    reset(m, d, randomize=RAND, rng=rng)
     policy.reset(); pre.reset(); post.reset()
     tracker = HoldTracker(m)
     DIAG['best'] = 9.0; DIAG['gmax'] = -9.0

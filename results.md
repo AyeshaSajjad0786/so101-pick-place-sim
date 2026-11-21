@@ -10,3 +10,9 @@
 | act_run2 | 100 | 20k | 20 | 11/20 |
 | act_run3_80k | 100 | 80k | 20 | 20/20 (seed 4000) |
 | act_run3_80k | 100 | 80k | 20 | 20/20 (seed 5000) |
+
+## Wider cube range (RAND=0.04, i.e. +-4 cm), seed 4000
+
+| Model | Cube range | Trials | Result |
+|---|---|---|---|
+| act_run3_80k | +-4 cm | 20 | 7/20 (35%) |
