@@ -15,7 +15,7 @@ CLOSE_TIME = 1.5             # slow close
 LIFT_TIME = 2.0              # slow lift
 # -----------------------------
 
-m = mujoco.MjModel.from_xml_path('scene_pickplace.xml' if SHAPE == 'cube' else 'scene_shapes.xml')
+m = mujoco.MjModel.from_xml_path('scene_pickplace.xml' if (SHAPE == 'cube' and not __import__('os').environ.get('MIXED')) else 'scene_shapes.xml')
 d = mujoco.MjData(m)
 dk = mujoco.MjData(m)        # separate copy, used only for IK
 site = m.site("gripperframe").id
@@ -65,7 +65,7 @@ def run(view=False, on_step=None):
                 viewer.sync()
                 time.sleep(m.opt.timestep * 10)
 
-    cx, cy = d.body(SHAPE).xpos[:2].copy()   # real cube position (works with randomization)
+    cx, cy = d.body(__import__("task").SHAPE).xpos[:2].copy()   # real cube position (works with randomization)
     bx, by = BOX_CENTER
 
     # 1) move above the cube, then read the closing direction of the jaws
@@ -95,11 +95,11 @@ def run(view=False, on_step=None):
             print(f"{name:11s} ik pos err {pe:.4f} axis err {re:.3f}")
         advance(np.concatenate([q, [grip]]), secs)
         if name == "lift":
-            print(f"  cube z after lift: {d.body(SHAPE).xpos[2]:.3f}")
+            print(f"  cube z after lift: {d.body(__import__("task").SHAPE).xpos[2]:.3f}")
     advance(d.ctrl.copy(), 1.0)   # settle
     ok = tracker.count >= tracker.needed  # stayed in the box for 1 s in a row
     print(f"steps in box in a row: {tracker.count} (need {tracker.needed})")
-    print("cube position:", np.round(d.body(SHAPE).xpos, 3))
+    print("cube position:", np.round(d.body(__import__("task").SHAPE).xpos, 3))
     print("SUCCESS" if ok else "FAIL")
     if viewer:
         viewer.close()
