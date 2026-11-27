@@ -43,12 +43,37 @@ pre, post = make_pre_post_processors(
 renderer = mujoco.Renderer(m, height=H, width=W)
 DIAG = {}
 
+import atexit, os as _os
+VIDEO = _os.environ.get("VIDEO", "")
+FRAMES = []
+def _save_video():
+    if not VIDEO or not FRAMES:
+        return
+    import av
+    h, w = FRAMES[0].shape[:2]
+    c = av.open(VIDEO, "w")
+    try:
+        st = c.add_stream("libx264", rate=25)
+    except Exception:
+        st = c.add_stream("mpeg4", rate=25)
+    st.width, st.height, st.pix_fmt = w, h, "yuv420p"
+    for f in FRAMES:
+        for pkt in st.encode(av.VideoFrame.from_ndarray(f, format="rgb24")):
+            c.mux(pkt)
+    for pkt in st.encode():
+        c.mux(pkt)
+    c.close()
+    print("video saved:", VIDEO, len(FRAMES), "frames")
+atexit.register(_save_video)
+
 def get_obs():
     renderer.update_scene(d, camera="top")
     # Flat look, the same as in the recording
     renderer.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = False
     renderer.scene.flags[mujoco.mjtRndFlag.mjRND_REFLECTION] = False
     img = renderer.render().copy()                       # (H, W, 3) uint8
+    if VIDEO:
+        FRAMES.append(np.repeat(np.repeat(img, 2, axis=0), 2, axis=1))
     img = torch.from_numpy(img).permute(2, 0, 1).float() / 255.0   # (3, H, W) in 0..1
     _mod = __import__("os").environ.get("IMGMOD", "")
     if _mod:
@@ -107,7 +132,7 @@ for i in range(N_TRIALS):
     ok, steps, held = run_trial(rng, first=(i == 0))
     wins += ok
     print('closest gripper-cube distance (m):', round(DIAG['best'], 3), '| max gripper action:', round(DIAG['gmax'], 2))
-    cx, cy, cz = d.body("cube").xpos
+    cx, cy, cz = d.body(__import__("task").SHAPE).xpos
     print(f"trial {i+1}/{N_TRIALS}: {'SUCCESS' if ok else 'FAIL'} | steps {steps} | "
           f"cube end ({cx:.3f}, {cy:.3f}, {cz:.3f}) | {time.time()-t0:.0f}s", flush=True)
 print(f"{NAME}: {wins}/{N_TRIALS} success = {100*wins/N_TRIALS:.0f}%  (seed {SEED})")

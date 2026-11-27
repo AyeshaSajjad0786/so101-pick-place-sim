@@ -2,19 +2,20 @@ import sys, time
 import mujoco
 import mujoco.viewer
 import numpy as np
-from task import reset, is_success, CUBE_START, BOX_CENTER, HoldTracker
+from task import reset, is_success, CUBE_START, BOX_CENTER, HoldTracker, SHAPE
 
 # ---- values you can tune ----
 OPEN, CLOSED = 1.5, 0.10     # gripper targets (radians). 0.10 holds the cube, -0.1 crushed it
 APPROACH_AXIS = 0            # gripperframe axis that points at the cube (x = 0)
 SEG_TIME = 1.5               # seconds per move
 GRASP_OFFSET = 0.0125        # shift of the aim point along the closing direction (m)
-GRASP_Z = 0.009              # grasp height (m)
+import os as _o
+GRASP_Z = float(_o.environ.get("GRASP_Z", "0.009"))
 CLOSE_TIME = 1.5             # slow close
 LIFT_TIME = 2.0              # slow lift
 # -----------------------------
 
-m = mujoco.MjModel.from_xml_path('scene_pickplace.xml')
+m = mujoco.MjModel.from_xml_path('scene_pickplace.xml' if SHAPE == 'cube' else 'scene_shapes.xml')
 d = mujoco.MjData(m)
 dk = mujoco.MjData(m)        # separate copy, used only for IK
 site = m.site("gripperframe").id
@@ -64,7 +65,7 @@ def run(view=False, on_step=None):
                 viewer.sync()
                 time.sleep(m.opt.timestep * 10)
 
-    cx, cy = d.body("cube").xpos[:2].copy()   # real cube position (works with randomization)
+    cx, cy = d.body(SHAPE).xpos[:2].copy()   # real cube position (works with randomization)
     bx, by = BOX_CENTER
 
     # 1) move above the cube, then read the closing direction of the jaws
@@ -94,11 +95,11 @@ def run(view=False, on_step=None):
             print(f"{name:11s} ik pos err {pe:.4f} axis err {re:.3f}")
         advance(np.concatenate([q, [grip]]), secs)
         if name == "lift":
-            print(f"  cube z after lift: {d.body('cube').xpos[2]:.3f}")
+            print(f"  cube z after lift: {d.body(SHAPE).xpos[2]:.3f}")
     advance(d.ctrl.copy(), 1.0)   # settle
     ok = tracker.count >= tracker.needed  # stayed in the box for 1 s in a row
     print(f"steps in box in a row: {tracker.count} (need {tracker.needed})")
-    print("cube position:", np.round(d.body("cube").xpos, 3))
+    print("cube position:", np.round(d.body(SHAPE).xpos, 3))
     print("SUCCESS" if ok else "FAIL")
     if viewer:
         viewer.close()
