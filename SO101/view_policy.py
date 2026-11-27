@@ -58,7 +58,9 @@ with mujoco.viewer.launch_passive(m, d) as v:
             break
         if step % STEPS_PER_FRAME == 0:
             with torch.inference_mode():
-                act = post(policy.select_action(pre(get_obs())))
+                if step % (STEPS_PER_FRAME * 100) == 0:
+                    obs_cache = pre(get_obs())
+                act = post(policy.select_action(obs_cache))
             d.ctrl[:6] = act.detach().cpu().numpy().reshape(-1)[:6]
         mujoco.mj_step(m, d)
         if tracker.update(m, d):
@@ -73,4 +75,7 @@ with mujoco.viewer.launch_passive(m, d) as v:
             t_frame = time.time()
     v.sync()
     print("result:", result, "| steps:", step, "| time (s):", round(step * m.opt.timestep, 1))
-    time.sleep(3)
+    print('Trial finished. Window stays open. Close the window to exit.')
+    while v.is_running():
+        v.sync()
+        time.sleep(0.05)

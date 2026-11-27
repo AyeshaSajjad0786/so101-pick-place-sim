@@ -26,8 +26,8 @@ QADR = [m.joint(n).qposadr[0] for n in JOINTS]
 
 # Random cube start (+-2 cm) with a fixed seed, so the demos can be repeated
 orig_reset = expert.reset
-rng = np.random.default_rng(123)
-expert.reset = lambda mm, dd: orig_reset(mm, dd, randomize=0.02, rng=rng)
+rng = np.random.default_rng(int(__import__("os").environ.get("DEMO_SEED", "123")))
+expert.reset = lambda mm, dd: orig_reset(mm, dd, randomize=float(__import__("os").environ.get("RAND", "0.02")), rng=rng)
 
 renderer = mujoco.Renderer(m, height=H, width=W)
 
