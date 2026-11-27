@@ -111,12 +111,12 @@ def run_trial(rng, first=False):
             if DIAG.get('opened') and act[5] < 0.5 and 'close' not in DIAG:
                 DIAG['close'] = True
                 R = d.site('gripperframe').xmat.reshape(3, 3)
-                cf = R.T @ (d.body('cube').xpos - d.site('gripperframe').xpos) * 1000
+                cf = R.T @ (d.body(__import__("task").SHAPE).xpos - d.site('gripperframe').xpos) * 1000
                 print(f"  closing starts t={step*m.opt.timestep:.1f}s: cube in gripper frame (mm) = ({cf[0]:.0f}, {cf[1]:.0f}, {cf[2]:.0f}) | aim height = {d.site('gripperframe').xpos[2]*1000:.0f} mm", flush=True)
-            DIAG['best'] = min(DIAG['best'], float(np.linalg.norm(d.site('gripperframe').xpos - d.body('cube').xpos)))
+            DIAG['best'] = min(DIAG['best'], float(np.linalg.norm(d.site('gripperframe').xpos - d.body(__import__("task").SHAPE).xpos)))
             DIAG['gmax'] = max(DIAG['gmax'], float(act[5]))
             if first and (step // STEPS_PER_FRAME) % 25 == 0:
-                g = d.site('gripperframe').xpos; c = d.body('cube').xpos
+                g = d.site('gripperframe').xpos; c = d.body(__import__("task").SHAPE).xpos
                 print(f't={step*m.opt.timestep:5.1f}s dist={np.linalg.norm(g-c):.3f} '
                       f'grip_act={act[5]:.2f} grip_real={d.qpos[QADR[5]]:.2f} '
                       f'cube=({c[0]:.3f},{c[1]:.3f},{c[2]:.3f})')
